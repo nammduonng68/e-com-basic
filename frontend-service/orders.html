@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đơn hàng - E-Commerce Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="index.html">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>E-Commerce</span>
+                    </a>
+                </div>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Trang chủ</a>
+                    <a href="products.html" class="nav-link">Sản phẩm</a>
+                    <a href="cart.html" class="nav-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        Giỏ hàng
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <a href="orders.html" class="nav-link active">Đơn hàng</a>
+                </nav>
+                <div class="user-actions">
+                    <div id="userMenu" class="user-menu" style="display: none;">
+                        <button class="btn-icon" id="userMenuBtn">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName"></span>
+                        </button>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="profile.html">Tài khoản</a>
+                            <a href="orders.html">Đơn hàng của tôi</a>
+                            <a href="#" id="logoutBtn">Đăng xuất</a>
+                        </div>
+                    </div>
+                    <div id="authButtons" class="auth-buttons">
+                        <a href="login.html" class="btn btn-outline">Đăng nhập</a>
+                        <a href="register.html" class="btn btn-primary">Đăng ký</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Orders Page -->
+    <section class="orders-page">
+        <div class="container">
+            <div class="page-header">
+                <h1>Đơn hàng của tôi</h1>
+                <p>Theo dõi và quản lý đơn hàng của bạn</p>
+            </div>
+
+            <!-- Order Filters -->
+            <div class="order-filters">
+                <button class="filter-btn active" data-status="all">
+                    Tất cả
+                </button>
+                <button class="filter-btn" data-status="pending">
+                    Chờ xác nhận
+                </button>
+                <button class="filter-btn" data-status="processing">
+                    Đang xử lý
+                </button>
+                <button class="filter-btn" data-status="shipped">
+                    Đang giao
+                </button>
+                <button class="filter-btn" data-status="delivered">
+                    Đã giao
+                </button>
+                <button class="filter-btn" data-status="cancelled">
+                    Đã hủy
+                </button>
+            </div>
+
+            <!-- Orders List -->
+            <div id="ordersList" class="orders-list">
+                <!-- Loading skeleton -->
+                <div class="order-card skeleton"></div>
+                <div class="order-card skeleton"></div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyOrders" class="empty-state" style="display: none;">
+                <i class="fas fa-receipt"></i>
+                <h3>Chưa có đơn hàng</h3>
+                <p>Bạn chưa có đơn hàng nào</p>
+                <a href="products.html" class="btn btn-primary">
+                    Bắt đầu mua sắm
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Detail Modal -->
+    <div id="orderDetailModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Chi tiết đơn hàng</h2>
+                <button class="modal-close" id="closeOrderModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="orderDetailContent">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Về chúng tôi</h3>
+                    <p>E-Commerce Store - Nền tảng mua sắm trực tuyến hàng đầu Việt Nam</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 E-Commerce Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/orders.js?v=4"></script>
+</body>
+</html>

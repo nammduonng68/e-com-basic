@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản phẩm - E-Commerce Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="index.html">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>E-Commerce</span>
+                    </a>
+                </div>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Trang chủ</a>
+                    <a href="products.html" class="nav-link active">Sản phẩm</a>
+                    <a href="cart.html" class="nav-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        Giỏ hàng
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <a href="orders.html" class="nav-link">Đơn hàng</a>
+                </nav>
+                <div class="user-actions">
+                    <div id="userMenu" class="user-menu" style="display: none;">
+                        <button class="btn-icon" id="userMenuBtn">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName"></span>
+                        </button>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="profile.html">Tài khoản</a>
+                            <a href="orders.html">Đơn hàng của tôi</a>
+                            <a href="#" id="logoutBtn">Đăng xuất</a>
+                        </div>
+                    </div>
+                    <div id="authButtons" class="auth-buttons">
+                        <a href="login.html" class="btn btn-outline">Đăng nhập</a>
+                        <a href="register.html" class="btn btn-primary">Đăng ký</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Products Page -->
+    <section class="products-page">
+        <div class="container">
+            <div class="page-header">
+                <h1>Sản phẩm</h1>
+                <p>Khám phá bộ sưu tập sản phẩm đa dạng của chúng tôi</p>
+            </div>
+
+            <div class="products-layout">
+                <!-- Sidebar Filters -->
+                <aside class="filters-sidebar">
+                    <div class="filter-section">
+                        <h3>Tìm kiếm</h3>
+                        <div class="search-box">
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                class="form-control" 
+                                placeholder="Tìm kiếm sản phẩm..."
+                            >
+                            <button class="search-btn" id="searchBtn">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h3>Danh mục</h3>
+                        <div class="filter-options" id="categoryFilters">
+                            <label class="filter-option">
+                                <input type="radio" name="category" value="" checked>
+                                <span>Tất cả</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h3>Giá</h3>
+                        <div class="price-range">
+                            <input 
+                                type="number" 
+                                id="minPrice" 
+                                class="form-control" 
+                                placeholder="Từ"
+                            >
+                            <span>-</span>
+                            <input 
+                                type="number" 
+                                id="maxPrice" 
+                                class="form-control" 
+                                placeholder="Đến"
+                            >
+                        </div>
+                        <button class="btn btn-outline btn-block" id="applyPriceFilter">
+                            Áp dụng
+                        </button>
+                    </div>
+
+                    <div class="filter-section">
+                        <h3>Sắp xếp</h3>
+                        <select id="sortSelect" class="form-control">
+                            <option value="">Mặc định</option>
+                            <option value="price_asc">Giá: Thấp đến cao</option>
+                            <option value="price_desc">Giá: Cao đến thấp</option>
+                            <option value="name_asc">Tên: A-Z</option>
+                            <option value="name_desc">Tên: Z-A</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-outline btn-block" id="clearFilters">
+                        <i class="fas fa-redo"></i>
+                        Xóa bộ lọc
+                    </button>
+                </aside>
+
+                <!-- Products Grid -->
+                <div class="products-content">
+                    <div class="products-toolbar">
+                        <div class="results-count" id="resultsCount">
+                            Đang tải...
+                        </div>
+                        <button class="btn btn-icon" id="toggleFilters">
+                            <i class="fas fa-filter"></i>
+                            Bộ lọc
+                        </button>
+                    </div>
+
+                    <div class="products-grid" id="productsGrid">
+                        <!-- Loading skeletons -->
+                        <div class="product-card skeleton"></div>
+                        <div class="product-card skeleton"></div>
+                        <div class="product-card skeleton"></div>
+                        <div class="product-card skeleton"></div>
+                        <div class="product-card skeleton"></div>
+                        <div class="product-card skeleton"></div>
+                    </div>
+
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <i class="fas fa-box-open"></i>
+                        <h3>Không tìm thấy sản phẩm</h3>
+                        <p>Thử thay đổi bộ lọc hoặc tìm kiếm khác</p>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination" id="pagination" style="display: none;">
+                        <button class="btn btn-outline" id="prevPage" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                            Trước
+                        </button>
+                        <div class="page-numbers" id="pageNumbers"></div>
+                        <button class="btn btn-outline" id="nextPage">
+                            Sau
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Về chúng tôi</h3>
+                    <p>E-Commerce Store - Nền tảng mua sắm trực tuyến hàng đầu Việt Nam</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Liên kết</h3>
+                    <ul>
+                        <li><a href="products.html">Sản phẩm</a></li>
+                        <li><a href="cart.html">Giỏ hàng</a></li>
+                        <li><a href="orders.html">Đơn hàng</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 E-Commerce Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/products.js"></script>
+</body>
+</html>

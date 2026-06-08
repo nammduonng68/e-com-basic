@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - E-Commerce Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="index.html">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>E-Commerce</span>
+                    </a>
+                </div>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Trang chủ</a>
+                    <a href="products.html" class="nav-link">Sản phẩm</a>
+                    <a href="cart.html" class="nav-link active">
+                        <i class="fas fa-shopping-cart"></i>
+                        Giỏ hàng
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <a href="orders.html" class="nav-link">Đơn hàng</a>
+                </nav>
+                <div class="user-actions">
+                    <div id="userMenu" class="user-menu" style="display: none;">
+                        <button class="btn-icon" id="userMenuBtn">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName"></span>
+                        </button>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="profile.html">Tài khoản</a>
+                            <a href="orders.html">Đơn hàng của tôi</a>
+                            <a href="#" id="logoutBtn">Đăng xuất</a>
+                        </div>
+                    </div>
+                    <div id="authButtons" class="auth-buttons">
+                        <a href="login.html" class="btn btn-outline">Đăng nhập</a>
+                        <a href="register.html" class="btn btn-primary">Đăng ký</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Page -->
+    <section class="cart-page">
+        <div class="container">
+            <div class="page-header">
+                <h1>Giỏ hàng của bạn</h1>
+            </div>
+
+            <div id="cartContent" class="cart-layout">
+                <!-- Cart Items -->
+                <div class="cart-items">
+                    <div id="cartItemsList">
+                        <!-- Loading skeleton -->
+                        <div class="cart-item skeleton"></div>
+                        <div class="cart-item skeleton"></div>
+                    </div>
+                </div>
+
+                <!-- Cart Summary -->
+                <div class="cart-summary">
+                    <h3>Tóm tắt đơn hàng</h3>
+                    <div class="summary-row">
+                        <span>Tạm tính:</span>
+                        <span id="subtotal">0đ</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Phí vận chuyển:</span>
+                        <span id="shipping">0đ</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-total">
+                        <span>Tổng cộng:</span>
+                        <span id="total">0đ</span>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="checkoutBtn">
+                        Thanh toán
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <a href="products.html" class="btn btn-outline btn-block">
+                        <i class="fas fa-arrow-left"></i>
+                        Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+
+            <!-- Empty Cart State -->
+            <div id="emptyCart" class="empty-state" style="display: none;">
+                <i class="fas fa-shopping-cart"></i>
+                <h3>Giỏ hàng trống</h3>
+                <p>Bạn chưa có sản phẩm nào trong giỏ hàng</p>
+                <a href="products.html" class="btn btn-primary">
+                    Khám phá sản phẩm
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Thông tin giao hàng</h2>
+                <button class="modal-close" id="closeCheckoutModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="checkoutForm" class="modal-body">
+                <div class="form-group">
+                    <label for="fullName">Họ và tên</label>
+                    <input 
+                        type="text" 
+                        id="fullName" 
+                        class="form-control" 
+                        placeholder="Nhập họ và tên"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="phone">Số điện thoại</label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        class="form-control" 
+                        placeholder="Nhập số điện thoại"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="address">Địa chỉ giao hàng</label>
+                    <textarea 
+                        id="address" 
+                        class="form-control" 
+                        rows="3"
+                        placeholder="Nhập địa chỉ chi tiết"
+                        required
+                    ></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">Phương thức thanh toán</label>
+                    <select id="paymentMethod" class="form-control" required>
+                        <option value="">Chọn phương thức</option>
+                        <option value="cod">Thanh toán khi nhận hàng (COD)</option>
+                        <option value="bank_transfer">Chuyển khoản ngân hàng</option>
+                        <option value="credit_card">Thẻ tín dụng/ghi nợ</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Ghi chú (tùy chọn)</label>
+                    <textarea 
+                        id="notes" 
+                        class="form-control" 
+                        rows="2"
+                        placeholder="Ghi chú cho đơn hàng"
+                    ></textarea>
+                </div>
+                <div id="checkoutError" class="alert alert-error" style="display: none;"></div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelCheckout">Hủy</button>
+                <button type="submit" form="checkoutForm" class="btn btn-primary" id="confirmCheckout">
+                    <span class="btn-text">Xác nhận đặt hàng</span>
+                    <span class="btn-loader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Về chúng tôi</h3>
+                    <p>E-Commerce Store - Nền tảng mua sắm trực tuyến hàng đầu Việt Nam</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 E-Commerce Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/cart.js?v=2"></script>
+</body>
+</html>

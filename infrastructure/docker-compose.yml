@@ -1,0 +1,391 @@
+services:
+  user-db:
+    image: postgres:16-alpine
+    container_name: user-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=user_service_db
+      - POSTGRES_USER=user_service_user
+      - POSTGRES_PASSWORD=user_service_password
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user_service_user -d user_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecom-net
+
+  product-db:
+    image: postgres:16-alpine
+    container_name: product-db
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_DB=product_service_db
+      - POSTGRES_USER=product_service_user
+      - POSTGRES_PASSWORD=product_service_password
+    volumes:
+      - product-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U product_service_user -d product_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecom-net
+
+  cart-db:
+    image: postgres:16-alpine
+    container_name: cart-db
+    ports:
+      - "5434:5432"
+    environment:
+      - POSTGRES_DB=cart_service_db
+      - POSTGRES_USER=cart_service_user
+      - POSTGRES_PASSWORD=cart_service_password
+    volumes:
+      - cart-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cart_service_user -d cart_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecom-net
+
+  order-db:
+    image: postgres:16-alpine
+    container_name: order-db
+    ports:
+      - "5435:5432"
+    environment:
+      - POSTGRES_DB=order_service_db
+      - POSTGRES_USER=order_service_user
+      - POSTGRES_PASSWORD=order_service_password
+    volumes:
+      - order-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U order_service_user -d order_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecom-net
+
+  payment-db:
+    image: postgres:16-alpine
+    container_name: payment-db
+    ports:
+      - "5436:5432"
+    environment:
+      - POSTGRES_DB=payment_service_db
+      - POSTGRES_USER=payment_service_user
+      - POSTGRES_PASSWORD=payment_service_password
+    volumes:
+      - payment-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment_service_user -d payment_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecom-net
+
+  shipping-db:
+    image: postgres:16-alpine
+    container_name: shipping-db
+    ports:
+      - "5437:5432"
+    environment:
+      - POSTGRES_DB=shipping_service_db
+      - POSTGRES_USER=shipping_service_user
+      - POSTGRES_PASSWORD=shipping_service_password
+    volumes:
+      - shipping-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shipping_service_user -d shipping_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecom-net
+
+  review-db:
+    image: postgres:16-alpine
+    container_name: review-db
+    ports:
+      - "5438:5432"
+    environment:
+      - POSTGRES_DB=review_service_db
+      - POSTGRES_USER=review_service_user
+      - POSTGRES_PASSWORD=review_service_password
+    volumes:
+      - review-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U review_service_user -d review_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ecom-net
+
+  neo4j:
+    image: neo4j:5.14-community
+    container_name: neo4j
+    ports:
+      - "7474:7474"  # HTTP
+      - "7687:7687"  # Bolt
+    environment:
+      - NEO4J_AUTH=neo4j/password
+      - NEO4J_dbms_memory_heap_initial__size=512m
+      - NEO4J_dbms_memory_heap_max__size=1G
+      - NEO4J_ACCEPT_LICENSE_AGREEMENT=yes
+    volumes:
+      - neo4j-data:/data
+    networks:
+      - ecom-net
+
+  frontend:
+    build: ../frontend-service
+    container_name: frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - gateway
+    networks:
+      - ecom-net
+
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: gateway
+    ports:
+      - "8080:80"
+    volumes:
+      - ../gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - user-service
+      - product-service
+      - cart-service
+      - order-service
+      - payment-service
+      - shipping-service
+      - review-service
+    networks:
+      - ecom-net
+
+  user-service:
+    build: ../user-service
+    container_name: user-service
+    depends_on:
+      user-db:
+        condition: service_healthy
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=user-service-secret
+      - JWT_SHARED_SECRET=shared-jwt-secret
+      - INTERNAL_API_TOKEN=internal-secret
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,user-service,gateway
+      - POSTGRES_DB=user_service_db
+      - POSTGRES_USER=user_service_user
+      - POSTGRES_PASSWORD=user_service_password
+      - POSTGRES_HOST=user-db
+      - POSTGRES_PORT=5432
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../user-service:/app
+    networks:
+      - ecom-net
+
+  product-service:
+    build: ../product-service
+    container_name: product-service
+    depends_on:
+      product-db:
+        condition: service_healthy
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=product-service-secret
+      - JWT_SHARED_SECRET=shared-jwt-secret
+      - INTERNAL_API_TOKEN=internal-secret
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,product-service,gateway,order-service
+      - POSTGRES_DB=product_service_db
+      - POSTGRES_USER=product_service_user
+      - POSTGRES_PASSWORD=product_service_password
+      - POSTGRES_HOST=product-db
+      - POSTGRES_PORT=5432
+    ports:
+      - "8001:8001"
+    volumes:
+      - ../product-service:/app
+    networks:
+      - ecom-net
+
+  cart-service:
+    build: ../cart-service
+    container_name: cart-service
+    depends_on:
+      cart-db:
+        condition: service_healthy
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=cart-service-secret
+      - JWT_SHARED_SECRET=shared-jwt-secret
+      - INTERNAL_API_TOKEN=internal-secret
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,cart-service,gateway,order-service
+      - POSTGRES_DB=cart_service_db
+      - POSTGRES_USER=cart_service_user
+      - POSTGRES_PASSWORD=cart_service_password
+      - POSTGRES_HOST=cart-db
+      - POSTGRES_PORT=5432
+    ports:
+      - "8002:8002"
+    volumes:
+      - ../cart-service:/app
+    networks:
+      - ecom-net
+
+  order-service:
+    build: ../order-service
+    container_name: order-service
+    depends_on:
+      order-db:
+        condition: service_healthy
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=order-service-secret
+      - JWT_SHARED_SECRET=shared-jwt-secret
+      - INTERNAL_API_TOKEN=internal-secret
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,order-service,gateway,payment-service
+      - POSTGRES_DB=order_service_db
+      - POSTGRES_USER=order_service_user
+      - POSTGRES_PASSWORD=order_service_password
+      - POSTGRES_HOST=order-db
+      - POSTGRES_PORT=5432
+      - CART_SERVICE_URL=http://cart-service:8002
+      - PRODUCT_SERVICE_URL=http://product-service:8001
+      - PAYMENT_SERVICE_URL=http://payment-service:8004
+      - SHIPPING_SERVICE_URL=http://shipping-service:8005
+      - SERVICE_REQUEST_TIMEOUT=5
+    ports:
+      - "8003:8003"
+    volumes:
+      - ../order-service:/app
+    networks:
+      - ecom-net
+
+  payment-service:
+    build: ../payment-service
+    container_name: payment-service
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=payment-service-secret
+      - JWT_SHARED_SECRET=shared-jwt-secret
+      - INTERNAL_API_TOKEN=internal-secret
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,payment-service,gateway,order-service
+      - POSTGRES_DB=payment_service_db
+      - POSTGRES_USER=payment_service_user
+      - POSTGRES_PASSWORD=payment_service_password
+      - POSTGRES_HOST=payment-db
+      - POSTGRES_PORT=5432
+      - ORDER_SERVICE_URL=http://order-service:8003
+      - SERVICE_REQUEST_TIMEOUT=5
+    ports:
+      - "8004:8004"
+    volumes:
+      - ../payment-service:/app
+    networks:
+      - ecom-net
+
+  shipping-service:
+    build: ../shipping-service
+    container_name: shipping-service
+    depends_on:
+      shipping-db:
+        condition: service_healthy
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=shipping-service-secret
+      - JWT_SHARED_SECRET=shared-jwt-secret
+      - INTERNAL_API_TOKEN=internal-secret
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,shipping-service,gateway,order-service
+      - POSTGRES_DB=shipping_service_db
+      - POSTGRES_USER=shipping_service_user
+      - POSTGRES_PASSWORD=shipping_service_password
+      - POSTGRES_HOST=shipping-db
+      - POSTGRES_PORT=5432
+    ports:
+      - "8005:8005"
+    volumes:
+      - ../shipping-service:/app
+    networks:
+      - ecom-net
+
+  review-service:
+    build: ../review-service
+    container_name: review-service
+    depends_on:
+      review-db:
+        condition: service_healthy
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=review-service-secret
+      - JWT_SHARED_SECRET=shared-jwt-secret
+      - INTERNAL_API_TOKEN=internal-secret
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,review-service,gateway
+      - POSTGRES_DB=review_service_db
+      - POSTGRES_USER=review_service_user
+      - POSTGRES_PASSWORD=review_service_password
+      - POSTGRES_HOST=review-db
+      - POSTGRES_PORT=5432
+    ports:
+      - "8007:8007"
+    volumes:
+      - ../review-service:/app
+    networks:
+      - ecom-net
+
+  ai-service:
+    build: ../ai-service
+    container_name: ai-service
+    depends_on:
+      - product-service
+      - order-service
+      - neo4j
+    environment:
+      - PRODUCT_SERVICE_URL=http://product-service:8001
+      - USER_SERVICE_URL=http://user-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8003
+      - USE_NEO4J=true
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=password
+    ports:
+      - "8006:8006"
+    volumes:
+      - ../ai-service:/app
+      - ai-models:/app/models/saved
+    networks:
+      - ecom-net
+
+networks:
+  ecom-net:
+    driver: bridge
+
+volumes:
+  user-db-data:
+  product-db-data:
+  cart-db-data:
+  order-db-data:
+  payment-db-data:
+  shipping-db-data:
+  review-db-data:
+  neo4j-data:
+  neo4j-logs:
+  ai-models:

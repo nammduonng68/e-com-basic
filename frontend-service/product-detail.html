@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết sản phẩm - E-Commerce Store</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="index.html">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>E-Commerce</span>
+                    </a>
+                </div>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Trang chủ</a>
+                    <a href="products.html" class="nav-link">Sản phẩm</a>
+                    <a href="cart.html" class="nav-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        Giỏ hàng
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <a href="orders.html" class="nav-link">Đơn hàng</a>
+                </nav>
+                <div class="user-actions">
+                    <div id="userMenu" class="user-menu" style="display: none;">
+                        <button class="btn-icon" id="userMenuBtn">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName"></span>
+                        </button>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="profile.html">Tài khoản</a>
+                            <a href="orders.html">Đơn hàng của tôi</a>
+                            <a href="#" id="logoutBtn">Đăng xuất</a>
+                        </div>
+                    </div>
+                    <div id="authButtons" class="auth-buttons">
+                        <a href="login.html" class="btn btn-outline">Đăng nhập</a>
+                        <a href="register.html" class="btn btn-primary">Đăng ký</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Product Detail -->
+    <section class="product-detail-page">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Trang chủ</a>
+                <i class="fas fa-chevron-right"></i>
+                <a href="products.html">Sản phẩm</a>
+                <i class="fas fa-chevron-right"></i>
+                <span id="breadcrumbProduct">...</span>
+            </div>
+
+            <div id="productDetailContent" class="product-detail-layout">
+                <!-- Loading skeleton -->
+                <div class="product-detail-skeleton">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-info">
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div class="reviews-section">
+                <div class="reviews-header">
+                    <h2>Đánh giá sản phẩm</h2>
+                    <button class="btn btn-primary" id="writeReviewBtn">
+                        <i class="fas fa-pen"></i>
+                        Viết đánh giá
+                    </button>
+                </div>
+
+                <div id="reviewsList" class="reviews-list">
+                    <!-- Reviews will be loaded here -->
+                </div>
+
+                <div id="emptyReviews" class="empty-state" style="display: none;">
+                    <i class="fas fa-comment-dots"></i>
+                    <h3>Chưa có đánh giá</h3>
+                    <p>Hãy là người đầu tiên đánh giá sản phẩm này</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Write Review Modal -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Viết đánh giá</h2>
+                <button class="modal-close" id="closeReviewModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="reviewForm" class="modal-body">
+                <div class="form-group">
+                    <label>Đánh giá của bạn</label>
+                    <div class="star-rating" id="starRating">
+                        <i class="far fa-star" data-rating="1"></i>
+                        <i class="far fa-star" data-rating="2"></i>
+                        <i class="far fa-star" data-rating="3"></i>
+                        <i class="far fa-star" data-rating="4"></i>
+                        <i class="far fa-star" data-rating="5"></i>
+                    </div>
+                    <input type="hidden" id="rating" name="rating" required>
+                </div>
+                <div class="form-group">
+                    <label for="reviewComment">Nhận xét</label>
+                    <textarea 
+                        id="reviewComment" 
+                        class="form-control" 
+                        rows="4"
+                        placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm..."
+                        required
+                    ></textarea>
+                </div>
+                <div id="reviewError" class="alert alert-error" style="display: none;"></div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelReview">Hủy</button>
+                <button type="submit" form="reviewForm" class="btn btn-primary" id="submitReview">
+                    <span class="btn-text">Gửi đánh giá</span>
+                    <span class="btn-loader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Về chúng tôi</h3>
+                    <p>E-Commerce Store - Nền tảng mua sắm trực tuyến hàng đầu Việt Nam</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 E-Commerce Store. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/product-detail.js?v=3"></script>
+</body>
+</html>
